@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 简易图标: 白色记事本 + 对勾 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M36,30 L72,30 A4,4 0 0 1 76,34 L76,78 A4,4 0 0 1 72,82 L36,82 A4,4 0 0 1 32,78 L32,34 A4,4 0 0 1 36,30 Z M38,36 L38,76 L70,76 L70,36 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M43,44 L65,44 L65,49 L43,49 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M43,54 L65,54 L65,59 L43,59 Z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M44,66 L50,72 L64,60 L67,63 L50,78 L41,69 Z"/>
+</vector>
