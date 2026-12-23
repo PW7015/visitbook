@@ -1,4 +1,4 @@
-name: 编译APK
+name: Build APK
 
 on:
   workflow_dispatch:
@@ -11,55 +11,53 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
 
     steps:
-      - name: 拉取代码
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: 安装 JDK 17
+      - name: Setup JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: 安装 Android SDK
+      # 【关键修复】显式指定 packages，避免默认去装已废弃的 'tools' 包
+      - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: 安装 API 36
-        run: |
-          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" || \
-          sdkmanager --install "platforms;android-36" "build-tools;35.0.0"
-
-      - name: 准备 Gradle 8.9
+      - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: 编译 Debug APK
+      - name: Build Debug APK
         run: gradle assembleDebug --no-daemon --stacktrace
 
-      - name: 整理 APK
+      - name: Collect APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/KunDianLiVisitBook-v1.0.0-debug.apk
+          find app/build/outputs -name "*.apk" -exec cp {} out/ \;
           ls -lh out/
 
-      - name: 上传 APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: KunDianLiVisitBook-APK
+          name: VisitBook-APK
           path: out/*.apk
           retention-days: 30
           if-no-files-found: error
 
-      - name: 失败时上传日志
+      - name: Upload logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: build-logs
-          path: |
-            app/build/reports/**
-            **/build/reports/**
+          path: '**/build/reports/**'
           retention-days: 7
           if-no-files-found: ignore
