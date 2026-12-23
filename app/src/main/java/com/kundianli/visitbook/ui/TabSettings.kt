@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -30,10 +31,7 @@ import com.kundianli.visitbook.notify.Notifier
 import com.kundianli.visitbook.util.Csv
 import kotlinx.coroutines.launch
 
-/**
- * Tab4 设置备份
- * 通知权限 / 精确闹钟 / 电池优化 / vivo 专项引导 / CSV 导出导入 / 版本
- */
+/** Tab4 设置备份：权限引导 + vivo 专项 + CSV 备份 + 版本信息 */
 @Composable
 fun TabSettings() {
     val ctx = LocalContext.current
@@ -88,7 +86,6 @@ fun TabSettings() {
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
 
-        // ---------- 通知权限 ----------
         SetCard(
             "通知权限",
             if (hasNotif) "已授权" else "未授权",
@@ -108,7 +105,6 @@ fun TabSettings() {
             }) { Text("系统通知设置") }
         }
 
-        // ---------- 精确闹钟（Android 12+）----------
         if (Build.VERSION.SDK_INT >= 31) {
             SetCard(
                 "精确闹钟权限",
@@ -126,7 +122,6 @@ fun TabSettings() {
             }
         }
 
-        // ---------- 电池优化白名单 ----------
         SetCard(
             "电池优化白名单",
             if (batOk) "已加入" else "未加入",
@@ -153,7 +148,6 @@ fun TabSettings() {
             }) { Text("重新检测") }
         }
 
-        // ---------- vivo / OriginOS 专项 ----------
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF4E5))) {
             Column(Modifier.padding(14.dp)) {
                 Text("vivo / OriginOS 必做设置", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Warn)
@@ -199,12 +193,10 @@ fun TabSettings() {
             }
         }
 
-        // ---------- CSV 备份 ----------
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Card)) {
             Column(Modifier.padding(14.dp)) {
                 Text("数据备份 (CSV)", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(4.dp))
-                // 逐行 Text，避免多行字符串转义问题
                 Text("导出内容：客户档案 + 拜访计划 + 拜访记录。", fontSize = 13.sp, color = Txt2)
                 Text("可用 Excel/WPS 打开（UTF-8 BOM 不乱码）。", fontSize = 13.sp, color = Txt2)
                 Text("注意：照片存在应用私有目录，CSV 只存路径，不含图片本体。", fontSize = 13.sp, color = Txt2)
@@ -246,7 +238,6 @@ fun TabSettings() {
             }
         }
 
-        // ---------- 关于 ----------
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Card)) {
             Column(Modifier.padding(14.dp)) {
                 Text("关于", fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -260,6 +251,7 @@ fun TabSettings() {
     }
 }
 
+/** 设置项卡片。actions 直接在 Column 内展开，避免作用域冲突 */
 @Composable
 private fun SetCard(
     title: String,
@@ -278,10 +270,12 @@ private fun SetCard(
             Spacer(Modifier.height(4.dp))
             Text(desc, fontSize = 13.sp, color = Txt2)
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) { actions() }
+            Column(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                actions()
+            }
         }
     }
 }
